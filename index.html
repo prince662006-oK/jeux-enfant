@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Jeu des Couleurs</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #ffecd2, #fcb69f);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+}
+#restartBtn {
+    padding: 10px 20px;
+    font-size: 18px;
+    background: green;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+h1 {
+    color: #333;
+}
+
+#game {
+    display: grid;
+    grid-template-columns: repeat(2, 120px);
+    gap: 20px;
+    margin-top: 30px;
+}
+
+.box {
+    width: 120px;
+    height: 120px;
+    border-radius: 15px;
+    cursor: pointer;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.circle {
+    border-radius: 50%;
+}
+
+.square {
+    border-radius: 0;
+}
+
+.triangle {
+    width: 0;
+    height: 0;
+    background: none;
+    border-left: 60px solid transparent;
+    border-right: 60px solid transparent;
+    border-bottom: 120px solid yellow;
+}
+
+.diamond {
+    transform: rotate(45deg);
+}
+
+.box:hover {
+    transform: scale(1.1);
+}
+
+.red { background: red; }
+.green { background: green; }
+.yellow { background: yellow; }
+.violet { background: violet; }
+
+.hidden {
+    opacity: 0;
+    transform: scale(0);
+    pointer-events: none;
+}
+
+.win-animation {
+    animation: bounce 0.5s ease;
+}
+
+@keyframes bounce {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.3); }
+    100% { transform: scale(1); }
+}
+
+#startBtn {
+    padding: 10px 20px;
+    font-size: 18px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    background: #333;
+    color: white;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎨 Jeu des Couleurs</h1>
+<button id="startBtn">Commencer</button>
+<p id="message"></p>
+<button id="restartBtn" style="display:none;">Recommencer</button>
+
+<div id="game">
+   <div class="box red circle" data-color="rouge"></div>
+<div class="box green square" data-color="vert"></div>
+<div class="box yellow triangle" data-color="jaune"></div>
+<div class="box violet diamond" data-color="violet"></div>
+</div>
+
+<script>
+const boxes = document.querySelectorAll(".box");
+const startBtn = document.getElementById("startBtn");
+const message = document.getElementById("message");
+const restartBtn = document.getElementById("restartBtn");
+
+let colors = ["rouge", "vert", "jaune", "violet"];
+let currentColor = "";
+
+function speak(text) {
+    const speech = new SpeechSynthesisUtterance(text);
+    speech.lang = "fr-FR";
+    speechSynthesis.speak(speech);
+}
+
+function nextInstruction() {
+    if (colors.length === 0) {
+        speak("Bravo tu as gagné !");
+        message.innerText = "🎉 Bravo tu as gagné !";
+        restartBtn.style.display = "inline-block";
+        startBtn.style.display = "none";
+        return;
+    }
+
+    const randomIndex = Math.floor(Math.random() * colors.length);
+    currentColor = colors[randomIndex];
+
+    speak("Clique sur le " + currentColor);
+}
+startBtn.addEventListener("click", () => {
+    speak("Bienvenue dans le jeu !");
+    setTimeout(() => {
+        nextInstruction();
+    }, 1500);
+});
+
+boxes.forEach(box => {
+    box.addEventListener("click", () => {
+        const clickedColor = box.dataset.color;
+
+        if (clickedColor === currentColor) {
+            box.classList.add("win-animation");
+
+            setTimeout(() => {
+                box.classList.add("hidden");
+            }, 400);
+
+            colors = colors.filter(color => color !== clickedColor);
+
+            setTimeout(() => {
+                nextInstruction();
+            }, 1000);
+
+        } else {
+            speak("Non, essaie encore !");
+        }
+    });
+});
+
+restartBtn.addEventListener("click", () => {
+    colors = ["rouge", "vert", "jaune", "violet"];
+    boxes.forEach(box => {
+        box.classList.remove("hidden");
+        box.classList.remove("win-animation");
+    });
+
+    restartBtn.style.display = "none";
+    message.innerText = "";
+
+    speak("Nouveau jeu !");
+    setTimeout(() => {
+        nextInstruction();
+    }, 1000);
+});
+</script>
+
+</body>
+</html>
